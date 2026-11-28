@@ -1,0 +1,1150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservations | Bella Tavola</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #11110f;
+            color: #eee8dc;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .reservation-page {
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        /* NAVIGATION */
+
+        .navbar {
+            width: 100%;
+            min-height: 90px;
+            padding: 20px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 35px;
+            background: #171512;
+            border-bottom: 1px solid rgba(198, 161, 91, 0.18);
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #c6a46a;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .logo span { color: #eee8dc; }
+
+        .navbar nav.nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 34px;
+            flex: 1;
+        }
+
+        .navbar .nav-links a {
+            color: #ddd5c9;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: .3s;
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .navbar .nav-links a:hover,
+        .navbar .nav-links a.active {
+            color: #c6a46a;
+        }
+
+        .navbar .nav-links a::after {
+            content: "";
+            position: absolute;
+            bottom: 2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: #c6a46a;
+            transition: .3s;
+        }
+
+        .navbar .nav-links a:hover::after,
+        .navbar .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .navbar .nav-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 22px;
+            border: 1px solid #c6a46a;
+            color: #c6a46a;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            white-space: nowrap;
+            transition: .3s;
+        }
+
+        .navbar .nav-button:hover {
+            background: #c6a46a;
+            color: #171512;
+        }
+
+        /* HERO */
+
+        .reservation-hero {
+            text-align: center;
+            padding: 75px 20px 50px;
+            background:
+                linear-gradient(#11110ddd, #11110ff5),
+                url("https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1800&q=85")
+                center/cover;
+        }
+
+        .eyebrow {
+            color: #c6a46a;
+            font-size: 11px;
+            letter-spacing: 5px;
+        }
+
+        .reservation-hero h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(42px, 6vw, 70px);
+            font-weight: 500;
+            margin: 15px 0;
+        }
+
+        .reservation-hero h1 span { color: #c6a46a; }
+
+        .reservation-hero p {
+            color: #c5bcae;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash-container {
+            max-width: 900px;
+            margin: 25px auto;
+            padding: 0 20px;
+        }
+
+        .flash-message {
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            line-height: 1.7;
+            border: 1px solid #c6a46a;
+            background: #211e18;
+            color: #eee8dc;
+        }
+
+        .flash-message.success {
+            border-color: #71966b;
+            background: #182018;
+        }
+
+        .flash-message.danger {
+            border-color: #b9675b;
+            background: #251816;
+        }
+
+        .flash-message.warning {
+            border-color: #c6a46a;
+        }
+
+        /* MAIN LAYOUT */
+
+        .reservation-layout {
+            max-width: 1500px;
+            margin: 45px auto;
+            padding: 0 4%;
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr) minmax(300px, .8fr);
+            gap: 28px;
+            align-items: start;
+        }
+
+        .floor-card,
+        .booking-card {
+            background: #191917;
+            border: 1px solid #42392c;
+            padding: 26px;
+        }
+
+        .floor-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .floor-title h2,
+        .booking-card h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .floor-title h2 span,
+        .booking-card h2 span {
+            color: #c6a46a;
+        }
+
+        /* LEGEND */
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #b9b2a6;
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+        }
+
+        .free-dot { background: #71966b; }
+        .reserved-dot { background: #c6a46a; }
+        .occupied-dot { background: #a95149; }
+
+        /* RESTAURANT SCENE */
+
+        .restaurant-scene {
+            position: relative;
+            min-height: 650px;
+            overflow: hidden;
+            isolation: isolate;
+            border: 2px solid #806744;
+            background:
+                linear-gradient(90deg, #17130db0, #17130d55, #17130db0),
+                url("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1800&q=90")
+                center/cover;
+            box-shadow: inset 0 0 100px #000b, 0 15px 35px #0008;
+        }
+
+        .restaurant-scene::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(90deg, transparent 49.8%, #ffffff16 50%, transparent 50.2%),
+                linear-gradient(transparent 49.8%, #ffffff12 50%, transparent 50.2%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .scene-label {
+            position: absolute;
+            z-index: 3;
+            color: #f0d49d;
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 4px;
+            text-shadow: 0 3px 8px #000;
+        }
+
+        .window-label {
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 17px;
+            white-space: nowrap;
+        }
+
+        .entrance {
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #211b16ed;
+            border: 1px solid #a88a5b;
+            border-bottom: none;
+            padding: 11px 35px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 10px;
+            letter-spacing: 3px;
+        }
+
+        .scene-decoration {
+            position: absolute;
+            z-index: 1;
+            color: #d5bd91;
+            font-size: 30px;
+            filter: drop-shadow(0 5px 7px #000);
+            pointer-events: none;
+        }
+
+        .decoration-one { top: 12%; left: 4%; }
+        .decoration-two { top: 12%; right: 4%; }
+        .decoration-three { bottom: 12%; left: 4%; }
+        .decoration-four { bottom: 12%; right: 4%; }
+
+        /* TABLE POSITIONS */
+
+        .table-position {
+            position: absolute;
+            width: 125px;
+            height: 125px;
+            transform: translate(-50%, -50%);
+            display: grid;
+            place-items: center;
+            z-index: 5;
+        }
+
+        .table-chairs {
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient(ellipse, #21170f 0 48%, transparent 51%);
+            filter: drop-shadow(0 4px 3px #0009);
+        }
+
+        .table-chairs::before,
+        .table-chairs::after {
+            content: "";
+            position: absolute;
+            width: 23px;
+            height: 23px;
+            border-radius: 7px;
+            background: linear-gradient(145deg, #b18b5d, #60452b);
+            border: 2px solid #d0ad79;
+            box-shadow: 0 5px 6px #000a;
+        }
+
+        .seats-2::before {
+            top: -2px;
+            left: 43px;
+        }
+
+        .seats-2::after {
+            bottom: -2px;
+            left: 43px;
+        }
+
+        .seats-4::before {
+            top: 43px;
+            left: -2px;
+            box-shadow: 86px 0 0 -2px #60452b, 86px 0 0 0 #d0ad79, 0 0 6px #000a;
+        }
+
+        .seats-4::after {
+            top: -2px;
+            left: 43px;
+            box-shadow: 0 86px 0 -2px #60452b, 0 86px 0 0 #d0ad79;
+        }
+
+        .seats-6::before {
+            top: 43px;
+            left: -2px;
+            box-shadow: 86px 0 0 -2px #60452b, 86px 0 0 0 #d0ad79;
+        }
+
+        .seats-6::after {
+            top: -2px;
+            left: 20px;
+            box-shadow:
+                43px 0 0 -2px #60452b,
+                43px 0 0 0 #d0ad79,
+                0 86px 0 -2px #60452b,
+                0 86px 0 0 #d0ad79,
+                43px 86px 0 -2px #60452b,
+                43px 86px 0 0 #d0ad79;
+        }
+
+        /* TABLE BUTTONS */
+
+        .restaurant-table {
+            position: relative;
+            z-index: 2;
+            width: 70px;
+            height: 70px;
+            border: 4px solid #a98b5c;
+            background: linear-gradient(145deg, #f1dfbf, #b79a70);
+            color: #2a2118;
+            box-shadow: 0 8px 0 #60452b, 0 13px 20px #000c, inset 0 4px 8px #ffffffa8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: .25s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .restaurant-table.table-shape-2 { border-radius: 50%; }
+
+        .restaurant-table.table-shape-4 {
+            width: 76px;
+            height: 76px;
+            border-radius: 15px;
+        }
+
+        .restaurant-table.table-shape-6 {
+            width: 88px;
+            height: 68px;
+            border-radius: 13px;
+        }
+
+        .restaurant-table:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.09);
+            box-shadow: 0 12px 0 #60452b, 0 20px 25px #000c, 0 0 25px #e2bd7b99;
+        }
+
+        .restaurant-table.selected {
+            outline: 3px solid #f2d18e;
+            outline-offset: 8px;
+            box-shadow: 0 0 28px #f2d18eaa;
+        }
+
+        .restaurant-table.reserved {
+            background: linear-gradient(145deg, #d6ad65, #9e7139);
+            border-color: #e0b96f;
+            cursor: not-allowed;
+        }
+
+        .restaurant-table.occupied {
+            background: linear-gradient(145deg, #c77d70, #82433d);
+            border-color: #b9675b;
+            cursor: not-allowed;
+        }
+
+        .restaurant-table:disabled { opacity: .96; }
+
+        .table-number {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .table-capacity {
+            font-size: 8px;
+            margin-top: 3px;
+        }
+
+        /* BOOKING FORM */
+
+        .booking-card {
+            position: sticky;
+            top: 20px;
+        }
+
+        .booking-subtitle {
+            color: #aaa397;
+            font-size: 11px;
+            line-height: 1.8;
+            margin: 12px 0 25px;
+        }
+
+        .booking-card label {
+            display: block;
+            color: #c6a46a;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            margin: 18px 0 9px;
+            text-transform: uppercase;
+        }
+
+        .booking-card input,
+        .booking-card select {
+            width: 100%;
+            padding: 13px;
+            background: #11110f;
+            color: #eee8dc;
+            border: 1px solid #494033;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .booking-card input:focus,
+        .booking-card select:focus {
+            border-color: #c6a46a;
+        }
+
+        .booking-card select option {
+            background: #191917;
+        }
+
+        /* DATE PICKER */
+
+        .booking-card input[type="date"] {
+            color-scheme: dark;
+            accent-color: #c6a46a;
+            min-height: 47px;
+            cursor: pointer;
+        }
+
+        .booking-card input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            filter: invert(75%) sepia(25%) saturate(600%)
+                    hue-rotate(5deg) brightness(95%);
+            width: 20px;
+            height: 20px;
+        }
+
+        .booking-card input[type="date"]:hover {
+            border-color: #c6a46a;
+        }
+
+        .selected-info {
+            border: 1px solid #6b5738;
+            background: #211e18;
+            padding: 17px;
+            margin: 25px 0;
+            line-height: 2;
+            font-size: 12px;
+            color: #b9b2a6;
+        }
+
+        .selected-info strong { color: #d5b578; }
+
+        .reserve-button {
+            width: 100%;
+            padding: 16px;
+            background: #b7955d;
+            border: 1px solid #d4b578;
+            color: #17140f;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .reserve-button:hover:not(:disabled) {
+            background: #e0c28a;
+        }
+
+        .reserve-button:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .reservation-note {
+            font-size: 10px;
+            line-height: 1.8;
+            color: #918879;
+            margin-top: 18px;
+        }
+
+        /* FOOTER */
+
+        .reservation-footer {
+            text-align: center;
+            padding: 35px 20px;
+            border-top: 1px solid #383329;
+            color: #9b9181;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        .reservation-footer strong {
+            display: block;
+            color: #c6a46a;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 25px;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .navbar {
+                padding: 20px 4%;
+                gap: 20px;
+            }
+
+            .navbar nav.nav-links { gap: 20px; }
+            .navbar .nav-links a { font-size: 10px; }
+
+            .navbar .nav-button {
+                padding: 12px 15px;
+                font-size: 9px;
+            }
+        }
+
+        @media (max-width: 950px) {
+            .reservation-layout { grid-template-columns: 1fr; }
+            .booking-card { position: static; }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 18px 5%;
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .logo { font-size: 25px; }
+
+            .navbar nav.nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 17px 22px;
+                width: 100%;
+            }
+
+            .navbar .nav-links a { font-size: 9px; }
+            .navbar .nav-button { padding: 12px 20px; }
+        }
+
+        @media (max-width: 550px) {
+            .reservation-hero { padding: 55px 15px 35px; }
+
+            .floor-card,
+            .booking-card { padding: 15px; }
+
+            .restaurant-scene { min-height: 470px; }
+
+            .table-position {
+                transform: translate(-50%, -50%) scale(.72);
+            }
+
+            .legend { gap: 8px; }
+            .legend span { font-size: 8px; }
+
+            .floor-title h2,
+            .booking-card h2 { font-size: 27px; }
+
+            .reservation-layout { padding: 0 3%; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">BELLA <span>TAVOLA</span></a>
+
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/menu">Our Menu</a>
+        <a href="/#about">About Us</a>
+        <a href="/reservations" class="active">Reservations</a>
+        <a href="/#contact">Contact</a>
+    </nav>
+
+    <a href="/menu" class="nav-button">EXPLORE MENU</a>
+</header>
+
+<div class="reservation-page">
+
+    <section class="reservation-hero">
+        <p class="eyebrow">AN EXPERIENCE BEYOND TASTE</p>
+        <h1>Reserve Your <span>Table.</span></h1>
+        <p>
+            An evening of exceptional food, elegant atmosphere
+            and unforgettable moments.
+        </p>
+    </section>
+
+    <!-- FLASH MESSAGES -->
+
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+    </div>
+
+    <main class="reservation-layout">
+
+        <section class="floor-card">
+
+            <div class="floor-title">
+                <h2>Our <span>Restaurant</span></h2>
+
+                <div class="legend">
+                    <span><i class="dot free-dot"></i> Free</span>
+                    <span><i class="dot reserved-dot"></i> Reserved</span>
+                    <span><i class="dot occupied-dot"></i> Occupied</span>
+                </div>
+            </div>
+
+            <div class="restaurant-scene">
+
+                <div class="scene-label window-label">✦ BELLA TAVOLA ✦</div>
+                <div class="scene-label entrance">ENTRANCE</div>
+
+                <div class="scene-decoration decoration-one">🪴</div>
+                <div class="scene-decoration decoration-two">🌿</div>
+                <div class="scene-decoration decoration-three">🪴</div>
+                <div class="scene-decoration decoration-four">🌿</div>
+
+                {% for table in tables %}
+                <div class="table-position"
+                     data-x="{{ table.x }}"
+                     data-y="{{ table.y }}">
+
+                    <div class="table-chairs seats-{{ table.capacity }}"></div>
+
+                    <button
+                        type="button"
+                        class="restaurant-table table-shape-{{ table.capacity }} {{ table.status }}"
+                        data-id="{{ table.id }}"
+                        data-number="{{ table.table_number }}"
+                        data-capacity="{{ table.capacity }}"
+                        data-status="{{ table.status }}"
+                        {% if table.status != 'free' %}disabled{% endif %}
+                        onclick="selectTable(this)">
+
+                        <span class="table-number">{{ table.table_number }}</span>
+                        <span class="table-capacity">{{ table.capacity }} seats</span>
+
+                    </button>
+                </div>
+                {% endfor %}
+
+            </div>
+        </section>
+
+        <section class="booking-card">
+
+            <h2>Your <span>Reservation</span></h2>
+
+            <p class="booking-subtitle">
+                Choose your date and time, select an available table
+                and complete your details.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('reservations') }}"
+                  id="reservation-form">
+
+                <input type="hidden" name="table_id" id="table_id">
+
+                <label for="customer_name">Full Name</label>
+                <input
+                    type="text"
+                    id="customer_name"
+                    name="customer_name"
+                    placeholder="Enter your full name"
+                    maxlength="100"
+                    required
+                >
+
+                <label for="phone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="+355 ..."
+                    maxlength="30"
+                    required
+                >
+
+                <label for="reservation_date">Reservation Date</label>
+                <input
+                    type="date"
+                    id="reservation_date"
+                    name="reservation_date"
+                    value="{{ selected_date }}"
+                    required
+                >
+
+                <label for="reservation_time">Reservation Time</label>
+                <select id="reservation_time" name="reservation_time" required>
+                    <option value="">Choose a time</option>
+
+                    {% for time in time_slots %}
+                    <option value="{{ time }}"
+                        {% if time == selected_time %}selected{% endif %}>
+                        {{ time }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label for="guests">Number of Guests</label>
+                <select id="guests" name="guests" required>
+                    <option value="">Choose guests</option>
+
+                    {% for number in range(1, 7) %}
+                    <option value="{{ number }}">{{ number }} guests</option>
+                    {% endfor %}
+                </select>
+
+                <div class="selected-info">
+                    Selected table:
+                    <strong id="selected_table">None</strong>
+                    <br>
+
+                    Capacity:
+                    <strong id="selected_capacity">—</strong>
+                    <br>
+
+                    Status:
+                    <strong id="selected_status">Not selected</strong>
+                </div>
+
+                <button
+                    type="submit"
+                    class="reserve-button"
+                    id="reserve_button"
+                    disabled>
+                    REQUEST RESERVATION
+                </button>
+
+                <p class="reservation-note">
+                    Select a free table to continue.
+                    Your reservation request will be saved in our system.
+                </p>
+
+            </form>
+        </section>
+
+    </main>
+</div>
+
+<footer class="reservation-footer">
+    <strong>BELLA TAVOLA</strong>
+    GOOD FOOD · GREAT COMPANY · AN AUTHENTIC ITALIAN EXPERIENCE
+</footer>
+
+<script>
+    let selectedTable = null;
+
+    const dateInput = document.getElementById("reservation_date");
+    const timeInput = document.getElementById("reservation_time");
+    const guestsInput = document.getElementById("guests");
+    const form = document.getElementById("reservation-form");
+
+    // POSITION TABLES
+
+    document.querySelectorAll(".table-position").forEach(position => {
+        const x = Number(position.dataset.x);
+        const y = Number(position.dataset.y);
+
+        position.style.left = x + "%";
+        position.style.top = y + "%";
+    });
+
+    // LOCAL DATE
+
+    function getLocalDate() {
+        const today = new Date();
+
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const day = String(today.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    const localToday = getLocalDate();
+
+    dateInput.min = localToday;
+
+    // SELECT TABLE
+
+    function selectTable(button) {
+
+        if (button.disabled) return;
+
+        document.querySelectorAll(".restaurant-table").forEach(table => {
+            table.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+
+        selectedTable = {
+            id: button.dataset.id,
+            number: button.dataset.number,
+            capacity: Number(button.dataset.capacity),
+            status: button.dataset.status
+        };
+
+        document.getElementById("table_id").value = selectedTable.id;
+
+        document.getElementById("selected_table").textContent =
+            "Table " + selectedTable.number;
+
+        document.getElementById("selected_capacity").textContent =
+            selectedTable.capacity + " guests";
+
+        document.getElementById("selected_status").textContent =
+            "Available";
+
+        document.getElementById("reserve_button").disabled = false;
+
+        updateGuestOptions();
+    }
+
+    // GUEST LIMIT
+
+    function updateGuestOptions() {
+
+        Array.from(guestsInput.options).forEach(option => {
+
+            if (!option.value) return;
+
+            option.disabled = !selectedTable ||
+                Number(option.value) > selectedTable.capacity;
+        });
+
+        if (
+            selectedTable &&
+            Number(guestsInput.value) > selectedTable.capacity
+        ) {
+            guestsInput.value = "";
+        }
+    }
+
+    guestsInput.addEventListener("change", () => {
+
+        if (!selectedTable) return;
+
+        if (Number(guestsInput.value) > selectedTable.capacity) {
+            guestsInput.value = "";
+            alert("This table does not have enough seats.");
+        }
+    });
+
+    // CLEAR TABLE SELECTION
+
+    function clearSelectedTable() {
+
+        selectedTable = null;
+
+        document.getElementById("table_id").value = "";
+        document.getElementById("selected_table").textContent = "None";
+        document.getElementById("selected_capacity").textContent = "—";
+        document.getElementById("selected_status").textContent = "Not selected";
+        document.getElementById("reserve_button").disabled = true;
+
+        document.querySelectorAll(".restaurant-table").forEach(table => {
+            table.classList.remove("selected");
+        });
+
+        updateGuestOptions();
+    }
+
+   // LIVE AVAILABILITY UPDATE - WITHOUT PAGE RELOAD
+
+let availabilityRequest = 0;
+
+async function refreshAvailability() {
+
+    const selectedDate = dateInput.value;
+    const selectedTime = timeInput.value;
+
+    if (!selectedDate || !selectedTime) return;
+
+    if (selectedDate < localToday) {
+        alert("Please select today or a future date.");
+        dateInput.value = localToday;
+        return;
+    }
+
+    const requestNumber = ++availabilityRequest;
+
+    const params = new URLSearchParams({
+        date: selectedDate,
+        time: selectedTime
+    });
+
+    try {
+
+        const response = await fetch(
+            "{{ url_for('table_availability') }}?" + params.toString(),
+            {
+                method: "GET",
+                cache: "no-store",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (requestNumber !== availabilityRequest) return;
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Could not update availability.");
+        }
+
+        let selectedTableStillFree = false;
+
+        data.tables.forEach(tableData => {
+
+            const button = document.querySelector(
+                `.restaurant-table[data-id="${tableData.id}"]`
+            );
+
+            if (!button) return;
+
+            button.classList.remove("free", "reserved", "occupied");
+            button.classList.add(tableData.status);
+
+            button.dataset.status = tableData.status;
+            button.disabled = tableData.status !== "free";
+
+            if (
+                selectedTable &&
+                String(selectedTable.id) === String(tableData.id) &&
+                tableData.status === "free"
+            ) {
+                selectedTableStillFree = true;
+            }
+        });
+
+        if (selectedTable && selectedTableStillFree) {
+
+            document.getElementById("selected_status").textContent =
+                "Available";
+
+        } else if (selectedTable) {
+
+            clearSelectedTable();
+
+            document.getElementById("selected_status").textContent =
+                "Not available";
+
+            alert(
+                "The selected table is no longer available. Please choose another table."
+            );
+        }
+
+    } catch (error) {
+
+        if (requestNumber !== availabilityRequest) return;
+
+        console.error("Availability update error:", error);
+
+        alert(
+            "Could not update table availability. Please try again."
+        );
+    }
+}
+
+// AUTOMATICALLY UPDATE TABLES WHEN DATE OR TIME CHANGES
+
+dateInput.addEventListener("change", refreshAvailability);
+timeInput.addEventListener("change", refreshAvailability);
+    // FORM VALIDATION
+
+    form.addEventListener("submit", event => {
+
+        if (!selectedTable) {
+            event.preventDefault();
+            alert("Please select an available table.");
+            return;
+        }
+
+        if (!dateInput.value || !timeInput.value) {
+            event.preventDefault();
+            alert("Please choose a reservation date and time.");
+            return;
+        }
+
+        if (dateInput.value < localToday) {
+            event.preventDefault();
+            alert("Please select a valid reservation date.");
+            return;
+        }
+
+        if (!guestsInput.value) {
+            event.preventDefault();
+            alert("Please select the number of guests.");
+            return;
+        }
+
+        if (Number(guestsInput.value) > selectedTable.capacity) {
+            event.preventDefault();
+            alert("The selected table does not have enough seats.");
+            return;
+        }
+
+        document.getElementById("reserve_button").textContent =
+            "PROCESSING...";
+    });
+
+    updateGuestOptions();
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const nameInput = document.querySelector('[name="customer_name"]');
+    const phoneInput = document.querySelector('[name="phone"]');
+
+    // Rikthe të dhënat pas rifreskimit
+    if (nameInput) {
+        nameInput.value = sessionStorage.getItem("reservation_name") || "";
+    }
+
+    if (phoneInput) {
+        phoneInput.value = sessionStorage.getItem("reservation_phone") || "";
+    }
+
+    // Ruaj të dhënat para ndryshimit të datës ose orës
+    document.addEventListener("change", function (event) {
+        if (nameInput) {
+            sessionStorage.setItem("reservation_name", nameInput.value);
+        }
+
+        if (phoneInput) {
+            sessionStorage.setItem("reservation_phone", phoneInput.value);
+        }
+    }, true);
+
+    // Pastro të dhënat pasi dërgohet rezervimi
+    const form = document.getElementById("reservation-form");
+
+    if (form) {
+        form.addEventListener("submit", function () {
+            sessionStorage.removeItem("reservation_name");
+            sessionStorage.removeItem("reservation_phone");
+        });
+    }
+});
+</script>
+</body>
+</html>
+

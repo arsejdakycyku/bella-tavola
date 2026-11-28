@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login | Bella Tavola</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body class="login-page">
+
+    <div class="login-container">
+
+        <a href="/" class="login-logo">BELLA TAVOLA</a>
+
+        <div class="login-card">
+
+            <span class="login-subtitle">PRIVATE ACCESS</span>
+
+            <h1>Welcome Back</h1>
+
+            <p>Sign in to manage your restaurant.</p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="login-error">
+                        {% for message in messages %}
+                            {{ message }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <div class="login-field">
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="login-field">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password"
+                    >
+                </div>
+
+                <button type="submit" class="login-button">
+                    Sign In
+                </button>
+
+            </form>
+
+            <a href="/" class="back-home">Back to website</a>
+
+        </div>
+
+        <p class="login-footer">
+            © 2026 Bella Tavola. All rights reserved.
+        </p>
+
+    </div>
+
+</body>
+</html>

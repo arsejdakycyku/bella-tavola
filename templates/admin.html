@@ -1,0 +1,1501 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Bella Tavola</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
+        }
+
+        body.admin-page {
+            margin: 0;
+            background: #11110f;
+            color: #eee8dc;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        a { text-decoration: none; }
+
+        .admin-navbar {
+            min-height: 85px;
+            padding: 18px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            background: #171512;
+            border-bottom: 1px solid rgba(198,161,91,.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .admin-logo {
+            color: #c6a46a;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 29px;
+            font-weight: 700;
+            letter-spacing: 4px;
+        }
+
+        .admin-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .admin-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+        }
+
+        .admin-nav-links a {
+            color: #aaa092;
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: .3s;
+        }
+
+        .admin-nav-links a:hover { color: #c6a46a; }
+
+        .admin-nav-right span {
+            color: #a9a092;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .admin-logout {
+            padding: 12px 23px;
+            border: 1px solid #8d7045;
+            color: #c6a46a;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            transition: .3s;
+        }
+
+        .admin-logout:hover {
+            background: #c6a46a;
+            color: #171512;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 1450px;
+            margin: auto;
+            padding: 55px 6% 80px;
+        }
+
+        .dashboard-welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            padding: 40px;
+            margin-bottom: 35px;
+            background:
+                linear-gradient(90deg, #191713f5, #191713d9),
+                url("https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1400&q=80")
+                center/cover;
+            border: 1px solid #42392c;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-welcome::after {
+            content: "";
+            position: absolute;
+            right: -80px;
+            top: -100px;
+            width: 280px;
+            height: 280px;
+            border: 1px solid #c6a46a22;
+            border-radius: 50%;
+            box-shadow: 0 0 0 25px #c6a46a08,
+                        0 0 0 50px #c6a46a05;
+            pointer-events: none;
+        }
+
+        .dashboard-label {
+            display: block;
+            color: #c6a46a;
+            font-size: 10px;
+            letter-spacing: 3px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .dashboard-welcome h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(38px, 5vw, 55px);
+            font-weight: 500;
+            margin: 0 0 10px;
+        }
+
+        .dashboard-welcome p {
+            color: #b9b2a6;
+            font-size: 12px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .welcome-decoration {
+            color: #c6a46a;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 24px;
+            letter-spacing: 4px;
+            z-index: 1;
+        }
+
+        .admin-message {
+            padding: 16px 20px;
+            margin-bottom: 30px;
+            background: #252218;
+            border: 1px solid #806744;
+            color: #e4c68f;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* STATISTICS */
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            padding: 25px;
+            background: #191917;
+            border: 1px solid #42392c;
+            position: relative;
+            transition: .3s;
+        }
+
+        .stat-card:hover {
+            border-color: #a98b5c;
+            transform: translateY(-3px);
+        }
+
+        .stat-card span {
+            color: #a9a092;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .stat-card h2 {
+            color: #c6a46a;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 42px;
+            font-weight: 500;
+            margin: 12px 0 5px;
+        }
+
+        .stat-card p {
+            color: #8f887b;
+            font-size: 10px;
+            margin: 0;
+        }
+
+        .stat-icon {
+            position: absolute;
+            right: 22px;
+            top: 22px;
+            color: #806744;
+            font-size: 24px;
+        }
+
+        /* SECTIONS */
+
+        .dashboard-content {
+            background: #191917;
+            border: 1px solid #42392c;
+            padding: 32px;
+            margin-bottom: 35px;
+        }
+
+        .dashboard-section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 27px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #393329;
+        }
+
+        .dashboard-section-heading h2 {
+            color: #eee8dc;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .product-count {
+            color: #c6a46a;
+            border: 1px solid #6b5738;
+            padding: 10px 16px;
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* SEARCH */
+
+        .admin-search {
+            width: 100%;
+            max-width: 420px;
+            padding: 14px 16px;
+            background: #11110f;
+            color: #eee8dc;
+            border: 1px solid #494033;
+            outline: none;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            transition: .3s;
+        }
+
+        .admin-search:focus { border-color: #c6a46a; }
+        .admin-search::placeholder { color: #716b61; }
+        .search-wrapper { margin-bottom: 22px; }
+
+        .search-result-count {
+            color: #8f887b;
+            font-size: 10px;
+            margin-top: 9px;
+        }
+
+        /* FORMS */
+
+        .admin-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-bottom: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            color: #c6a46a;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 15px;
+            background: #11110f;
+            color: #eee8dc;
+            border: 1px solid #494033;
+            outline: none;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 12px;
+            transition: .3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #c6a46a;
+            box-shadow: 0 0 0 2px #c6a46a12;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder { color: #716b61; }
+
+        .form-group select option { background: #191917; }
+
+        .form-group input[type="file"] {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .form-group input[type="file"]::file-selector-button {
+            padding: 9px 13px;
+            margin-right: 12px;
+            background: #b7955d;
+            border: none;
+            color: #17140f;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 110px;
+            line-height: 1.7;
+        }
+
+        .admin-submit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 28px;
+            background: #b7955d;
+            border: 1px solid #d4b578;
+            color: #17140f;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .admin-submit:hover {
+            background: #e0c28a;
+            transform: translateY(-2px);
+        }
+
+        /* PRODUCTS */
+
+        .admin-products-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .admin-product {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            padding: 22px;
+            background: #141412;
+            border: 1px solid #393329;
+            transition: .3s;
+        }
+
+        .admin-product:hover {
+            border-color: #806744;
+            background: #1c1a16;
+        }
+
+        .admin-product-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .admin-product-info h3 {
+            color: #eee8dc;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 25px;
+            font-weight: 600;
+            margin: 0 0 7px;
+        }
+
+        .admin-product-info span {
+            display: inline-block;
+            color: #c6a46a;
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        .admin-product-info p {
+            color: #a9a092;
+            font-size: 11px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .admin-product-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .admin-product-actions strong {
+            color: #d5b578;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 25px;
+            font-weight: 600;
+        }
+
+        /* RESERVATIONS */
+
+        .reservation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .reservation-card {
+            padding: 23px;
+            background: #141412;
+            border: 1px solid #393329;
+            transition: .3s;
+        }
+
+        .reservation-card:hover { border-color: #806744; }
+
+        .reservation-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .reservation-customer h3 {
+            margin: 0 0 6px;
+            color: #eee8dc;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 26px;
+        }
+
+        .reservation-customer span {
+            color: #a9a092;
+            font-size: 11px;
+        }
+
+        .reservation-status {
+            padding: 8px 13px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border: 1px solid;
+        }
+
+        .status-reserved {
+            color: #e4c68f;
+            border-color: #806744;
+            background: #80674418;
+        }
+
+        .status-confirmed {
+            color: #91c99a;
+            border-color: #47794f;
+            background: #47794f18;
+        }
+
+        .status-cancelled {
+            color: #d18b80;
+            border-color: #8c4942;
+            background: #8c494218;
+        }
+
+        .reservation-details {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            padding: 18px 0;
+            border-top: 1px solid #393329;
+            border-bottom: 1px solid #393329;
+        }
+
+        .reservation-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .reservation-detail span {
+            color: #8f887b;
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .reservation-detail strong {
+            color: #d5b578;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .reservation-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 17px;
+        }
+
+        .reservation-actions form { margin: 0; }
+
+        .confirm-btn,
+        .cancel-btn,
+        .delete-btn {
+            padding: 10px 17px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .confirm-btn {
+            background: #b7955d;
+            color: #17140f;
+            border: 1px solid #d4b578;
+        }
+
+        .confirm-btn:hover { background: #e0c28a; }
+
+        .cancel-btn,
+        .delete-btn {
+            background: transparent;
+            color: #d18b80;
+            border: 1px solid #8c4942;
+        }
+
+        .cancel-btn:hover,
+        .delete-btn:hover {
+            background: #8c4942;
+            color: white;
+        }
+
+        .reservation-cancelled-note {
+            margin-top: 16px;
+            color: #d18b80;
+            font-size: 10px;
+            text-align: right;
+            letter-spacing: 1px;
+        }
+
+        .empty-message {
+            padding: 45px 20px;
+            text-align: center;
+            color: #9b9181;
+            font-size: 12px;
+            border: 1px dashed #494033;
+        }
+
+        /* CUSTOMERS */
+
+        .customer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .customer-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: #141412;
+            border: 1px solid #393329;
+        }
+
+        .customer-card:hover { border-color: #806744; }
+
+        .customer-info h3 {
+            margin: 0 0 7px;
+            color: #eee8dc;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 24px;
+        }
+
+        .customer-info p {
+            margin: 0;
+            color: #a9a092;
+            font-size: 11px;
+        }
+
+        .customer-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            text-align: right;
+        }
+
+        .customer-meta div {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .customer-meta span {
+            color: #8f887b;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .customer-meta strong {
+            color: #d5b578;
+            font-size: 12px;
+        }
+
+        .vip-label {
+            display: inline-block;
+            padding: 7px 11px;
+            color: #e4c68f;
+            border: 1px solid #a98b5c;
+            background: #80674418;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .vip-card { border-color: #806744; }
+
+        /* ANALYTICS */
+
+        .analytics-summary {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .analytics-box {
+            padding: 23px;
+            background: #141412;
+            border: 1px solid #393329;
+        }
+
+        .analytics-box span {
+            color: #a9a092;
+            font-size: 10px;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        .analytics-box h3 {
+            margin: 12px 0 0;
+            color: #c6a46a;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 38px;
+            font-weight: 500;
+        }
+
+        .chart-title {
+            color: #eee8dc;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 25px;
+            margin: 0 0 25px;
+        }
+
+        .chart-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: 90px 1fr 45px;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chart-month {
+            color: #a9a092;
+            font-size: 10px;
+        }
+
+        .chart-track {
+            height: 12px;
+            background: #29251e;
+            overflow: hidden;
+        }
+
+        .chart-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #806744, #d5b578);
+            min-width: 2px;
+        }
+
+        .chart-value {
+            color: #d5b578;
+            font-size: 11px;
+            text-align: right;
+        }
+
+        .admin-footer {
+            padding: 28px 20px;
+            text-align: center;
+            color: #8f887b;
+            background: #171512;
+            border-top: 1px solid #393329;
+            font-size: 10px;
+            letter-spacing: 2px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .admin-nav-links { display: none; }
+        }
+
+        @media (max-width: 1000px) {
+            .dashboard-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .reservation-details {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-navbar { padding: 18px 5%; }
+            .admin-logo { font-size: 24px; }
+            .admin-nav-right { gap: 13px; }
+            .admin-nav-right span { display: none; }
+
+            .dashboard-container { padding: 35px 5% 55px; }
+            .dashboard-welcome { padding: 28px 22px; }
+            .welcome-decoration { display: none; }
+            .dashboard-content { padding: 23px 18px; }
+            .admin-product { align-items: flex-start; }
+        }
+
+        @media (max-width: 550px) {
+            .dashboard-stats,
+            .admin-form-grid,
+            .analytics-summary {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .dashboard-welcome h1 { font-size: 38px; }
+            .dashboard-section-heading h2 { font-size: 27px; }
+
+            .admin-product {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .admin-product-actions {
+                width: 100%;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .admin-submit { width: 100%; }
+            .admin-logout { padding: 10px 15px; font-size: 9px; }
+
+            .dashboard-container {
+                padding-left: 4%;
+                padding-right: 4%;
+            }
+
+            .reservation-details {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .reservation-actions { flex-direction: column; }
+
+            .reservation-actions button { width: 100%; }
+
+            .customer-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .customer-meta {
+                width: 100%;
+                justify-content: space-between;
+                text-align: left;
+            }
+
+            .chart-row {
+                grid-template-columns: 65px 1fr 30px;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-page">
+
+<header class="admin-navbar">
+    <a href="/" class="admin-logo">BELLA TAVOLA</a>
+
+    <div class="admin-nav-right">
+        <nav class="admin-nav-links">
+            <a href="#reservations">Reservations</a>
+            <a href="#history">History</a>
+            <a href="#customers">Customers</a>
+            <a href="#vip">VIP</a>
+            <a href="#analytics">Analytics</a>
+            <a href="#menu">Menu</a>
+        </nav>
+
+
+
+        <a href="{{ url_for('logout') }}" class="admin-logout">
+            LOGOUT
+        </a>
+    </div>
+</header>
+
+<main class="dashboard-container">
+
+    <!-- WELCOME -->
+    <section class="dashboard-welcome">
+        <div>
+            <span class="dashboard-label">RESTAURANT MANAGEMENT</span>
+            <h1>Welcome, Owner</h1>
+            <p>Manage your restaurant, menu and customer reservations.</p>
+        </div>
+
+        <div class="welcome-decoration">
+            ✦ BELLA TAVOLA ✦
+        </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="admin-message">
+                {% for message in messages %}
+                    {{ message }}
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- MAIN STATISTICS -->
+    <section class="dashboard-stats">
+        <div class="stat-card">
+            <span>Total Products</span>
+            <div class="stat-icon">✦</div>
+            <h2>{{ total_products }}</h2>
+            <p>Products in your menu</p>
+        </div>
+
+        <div class="stat-card">
+            <span>Total Reservations</span>
+            <div class="stat-icon">◆</div>
+            <h2>{{ total_reservations }}</h2>
+            <p>All customer reservations</p>
+        </div>
+
+        <div class="stat-card">
+            <span>Pending Reservations</span>
+            <div class="stat-icon">◷</div>
+            <h2>{{ pending_reservations }}</h2>
+            <p>Waiting for confirmation</p>
+        </div>
+
+        <div class="stat-card">
+            <span>Confirmed Reservations</span>
+            <div class="stat-icon">✓</div>
+            <h2>{{ confirmed_reservations }}</h2>
+            <p>Upcoming confirmed reservations</p>
+        </div>
+
+        <div class="stat-card">
+            <span>Total Customers</span>
+            <div class="stat-icon">♙</div>
+            <h2>{{ total_customers }}</h2>
+            <p>Unique phone numbers</p>
+        </div>
+
+        <div class="stat-card">
+            <span>VIP Customers</span>
+            <div class="stat-icon">★</div>
+            <h2>{{ total_vip_customers }}</h2>
+            <p>Customers with 3+ reservations</p>
+        </div>
+    </section>
+
+    <!-- ACTIVE RESERVATIONS -->
+    <section class="dashboard-content" id="reservations">
+        <div class="dashboard-section-heading">
+            <div>
+                <span class="dashboard-label">CUSTOMER MANAGEMENT</span>
+                <h2>Upcoming Reservations</h2>
+            </div>
+
+            <span class="product-count">
+                {{ active_reservations|length }} Reservations
+            </span>
+        </div>
+
+        <div class="reservation-list">
+            {% for reservation in active_reservations %}
+                <div class="reservation-card">
+                    <div class="reservation-top">
+                        <div class="reservation-customer">
+                            <h3>{{ reservation.customer_name }}</h3>
+                            <span>☎ {{ reservation.phone }}</span>
+                        </div>
+
+                        {% if reservation.status == 'confirmed' %}
+                            <span class="reservation-status status-confirmed">
+                                Confirmed
+                            </span>
+                        {% elif reservation.status == 'occupied' %}
+                            <span class="reservation-status status-confirmed">
+                                Occupied
+                            </span>
+                        {% else %}
+                            <span class="reservation-status status-reserved">
+                                Pending
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="reservation-details">
+                        <div class="reservation-detail">
+                            <span>Date</span>
+                            <strong>{{ reservation.reservation_date }}</strong>
+                        </div>
+
+                        <div class="reservation-detail">
+                            <span>Time</span>
+                            <strong>{{ reservation.reservation_time }}</strong>
+                        </div>
+
+                        <div class="reservation-detail">
+                            <span>Guests</span>
+                            <strong>{{ reservation.guests }} People</strong>
+                        </div>
+
+                        <div class="reservation-detail">
+                            <span>Table</span>
+                            <strong>Table {{ reservation.table_number }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="reservation-actions">
+                        {% if reservation.status == 'reserved' %}
+                            <form
+                                method="POST"
+                                action="{{ url_for('confirm_reservation', reservation_id=reservation.id) }}"
+                                onsubmit="return confirm('Confirm this reservation?');"
+                            >
+                                <button type="submit" class="confirm-btn">
+                                    ✓ Confirm
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('cancel_reservation', reservation_id=reservation.id) }}"
+                            onsubmit="return confirm('Are you sure you want to cancel this reservation?');"
+                        >
+                            <button type="submit" class="cancel-btn">
+                                ✕ Cancel
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-message">
+                    No upcoming reservations.
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- RESERVATION HISTORY -->
+    <section class="dashboard-content" id="history">
+        <div class="dashboard-section-heading">
+            <div>
+                <span class="dashboard-label">PAST BOOKINGS</span>
+                <h2>Reservation History</h2>
+            </div>
+
+            <span class="product-count">
+                {{ history_reservations|length }} Records
+            </span>
+        </div>
+
+        <div class="search-wrapper">
+            <input
+                type="search"
+                class="admin-search"
+                id="historySearch"
+                placeholder="Search by customer, phone or date..."
+            >
+            <div class="search-result-count" id="historyCount"></div>
+        </div>
+
+        <div class="reservation-list" id="historyList">
+            {% for reservation in history_reservations %}
+                <div
+                    class="reservation-card searchable-history"
+                    data-search="{{ reservation.customer_name|lower }} {{ reservation.phone|lower }} {{ reservation.reservation_date|lower }} {{ reservation.reservation_time|lower }}"
+                >
+                    <div class="reservation-top">
+                        <div class="reservation-customer">
+                            <h3>{{ reservation.customer_name }}</h3>
+                            <span>☎ {{ reservation.phone }}</span>
+                        </div>
+
+                        {% if reservation.status == 'cancelled' %}
+                            <span class="reservation-status status-cancelled">
+                                Cancelled
+                            </span>
+                        {% elif reservation.status == 'confirmed' %}
+                            <span class="reservation-status status-confirmed">
+                                Confirmed
+                            </span>
+                        {% elif reservation.status == 'occupied' %}
+                            <span class="reservation-status status-confirmed">
+                                Occupied
+                            </span>
+                        {% else %}
+                            <span class="reservation-status status-reserved">
+                                Pending
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="reservation-details">
+                        <div class="reservation-detail">
+                            <span>Date</span>
+                            <strong>{{ reservation.reservation_date }}</strong>
+                        </div>
+
+                        <div class="reservation-detail">
+                            <span>Time</span>
+                            <strong>{{ reservation.reservation_time }}</strong>
+                        </div>
+
+                        <div class="reservation-detail">
+                            <span>Guests</span>
+                            <strong>{{ reservation.guests }} People</strong>
+                        </div>
+
+                        <div class="reservation-detail">
+                            <span>Table</span>
+                            <strong>Table {{ reservation.table_number }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="reservation-actions">
+                        <form
+                            method="POST"
+                            action="{{ url_for('delete_reservation', reservation_id=reservation.id) }}"
+                            onsubmit="return confirm('Permanently delete this reservation from history?');"
+                        >
+                            <button type="submit" class="delete-btn">
+                                Delete from History
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-message">
+                    No reservation history yet.
+                </div>
+            {% endfor %}
+
+            <div class="empty-message" id="historyNoResults" style="display:none;">
+                No matching reservations found.
+            </div>
+        </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section class="dashboard-content" id="customers">
+        <div class="dashboard-section-heading">
+            <div>
+                <span class="dashboard-label">CUSTOMER RELATIONSHIPS</span>
+                <h2>Customer Management</h2>
+            </div>
+
+            <span class="product-count">
+                {{ total_customers }} Customers
+            </span>
+        </div>
+
+        <div class="search-wrapper">
+            <input
+                type="search"
+                class="admin-search"
+                id="customerSearch"
+                placeholder="Search customer name or phone number..."
+            >
+            <div class="search-result-count" id="customerCount"></div>
+        </div>
+
+        <div class="customer-list" id="customerList">
+            {% for customer in customers %}
+                <div
+                    class="customer-card searchable-customer {% if customer.total_visits >= 3 %}vip-card{% endif %}"
+                    data-search="{{ customer.customer_name|lower }} {{ customer.phone|lower }}"
+                >
+                    <div class="customer-info">
+                        <h3>{{ customer.customer_name }}</h3>
+                        <p>☎ {{ customer.phone }}</p>
+                    </div>
+
+                    <div class="customer-meta">
+                        <div>
+                            <span>Reservations</span>
+                            <strong>{{ customer.total_visits }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Last Reservation</span>
+                            <strong>{{ customer.last_reservation }}</strong>
+                        </div>
+
+                        {% if customer.total_visits >= 3 %}
+                            <span class="vip-label">★ VIP</span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-message">
+                    No customers registered yet.
+                </div>
+            {% endfor %}
+
+            <div class="empty-message" id="customerNoResults" style="display:none;">
+                No matching customers found.
+            </div>
+        </div>
+    </section>
+
+    <!-- VIP CUSTOMERS -->
+    <section class="dashboard-content" id="vip">
+        <div class="dashboard-section-heading">
+            <div>
+                <span class="dashboard-label">EXCLUSIVE CLIENTELE</span>
+                <h2>VIP Customers</h2>
+            </div>
+
+            <span class="product-count">
+                {{ total_vip_customers }} VIP Customers
+            </span>
+        </div>
+
+        <div class="customer-list">
+            {% for customer in vip_customers %}
+                <div class="customer-card vip-card">
+                    <div class="customer-info">
+                        <h3>★ {{ customer.customer_name }}</h3>
+                        <p>☎ {{ customer.phone }}</p>
+                    </div>
+
+                    <div class="customer-meta">
+                        <div>
+                            <span>Reservations</span>
+                            <strong>{{ customer.total_visits }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Last Reservation</span>
+                            <strong>{{ customer.last_reservation }}</strong>
+                        </div>
+
+                        <span class="vip-label">VIP MEMBER</span>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-message">
+                    No VIP customers yet. Customers become VIP after 3 reservations.
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="dashboard-content" id="analytics">
+        <div class="dashboard-section-heading">
+            <div>
+                <span class="dashboard-label">RESTAURANT PERFORMANCE</span>
+                <h2>Monthly Analytics</h2>
+            </div>
+
+            <span class="product-count">Last 6 Months</span>
+        </div>
+
+        <div class="analytics-summary">
+            <div class="analytics-box">
+                <span>Reservations This Month</span>
+                <h3>{{ monthly_reservations }}</h3>
+            </div>
+
+            <div class="analytics-box">
+                <span>New Customers This Month</span>
+                <h3>{{ new_customers_this_month }}</h3>
+            </div>
+        </div>
+
+        <h3 class="chart-title">Reservation Overview</h3>
+
+        {% set max_monthly = monthly_analytics|map(attribute='total')|max if monthly_analytics else 0 %}
+
+        {% if monthly_analytics %}
+            <div class="chart-list">
+                {% for month in monthly_analytics %}
+                    <div class="chart-row">
+                        <span class="chart-month">
+                            {{ month.month }}
+                        </span>
+
+                        <div class="chart-track">
+                            <div
+                                class="chart-fill"
+                                data-width="{{ (month.total / max_monthly * 100) if max_monthly > 0 else 0 }}"
+                            ></div>
+                        </div>
+
+                        <strong class="chart-value">
+                            {{ month.total }}
+                        </strong>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-message">
+                Monthly statistics will appear when reservations are received.
+            </div>
+        {% endif %}
+
+        <p style="color:#8f887b; font-size:10px; line-height:1.8; margin-top:25px;">
+            Statistics include reservations that have not been cancelled.
+        </p>
+    </section>
+
+    <!-- ADD PRODUCT -->
+    <section class="dashboard-content" id="menu">
+        <div class="dashboard-section-heading">
+            <div>
+                <span class="dashboard-label">MENU MANAGEMENT</span>
+                <h2>Add New Product</h2>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('admin') }}"
+            enctype="multipart/form-data"
+        >
+            <div class="admin-form-grid">
+                <div class="form-group">
+                    <label for="name">Product Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="e.g. Italian Pasta"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" required>
+                        <option value="">Select category</option>
+                        <option value="Starters">Starters</option>
+                        <option value="Main Courses">Main Courses</option>
+                        <option value="Desserts">Desserts</option>
+                        <option value="Drinks">Drinks</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Price (€)</label>
+                    <input
+                        type="number"
+                        id="price"
+                        name="price"
+                        step="0.01"
+                        min="0"
+                        placeholder="e.g. 12.50"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="image">Product Image</label>
+                    <input
+                        type="file"
+                        id="image"
+                        name="image"
+                        accept=".jpg,.jpeg,.png,.webp"
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    placeholder="Describe the dish..."
+                    rows="4"
+                    required
+                ></textarea>
+            </div>
+
+            <button type="submit" class="admin-submit">
+                + ADD PRODUCT
+            </button>
+        </form>
+    </section>
+
+    <!-- CURRENT PRODUCTS -->
+    <section class="dashboard-content">
+        <div class="dashboard-section-heading">
+            <div>
+                <span class="dashboard-label">YOUR RESTAURANT</span>
+                <h2>Current Products</h2>
+            </div>
+
+            <span class="product-count">
+                {{ products|length }} Products
+            </span>
+        </div>
+
+        <div class="admin-products-list">
+            {% for product in products %}
+                <div class="admin-product">
+                    <div class="admin-product-info">
+                        <h3>{{ product.name }}</h3>
+                        <span>{{ product.category|title }}</span>
+                        <p>{{ product.description }}</p>
+                    </div>
+
+                    <div class="admin-product-actions">
+                        <strong>€{{ "%.2f"|format(product.price) }}</strong>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('delete_product', product_id=product.id) }}"
+                            onsubmit="return confirm('Are you sure you want to delete this product?');"
+                        >
+                            <button type="submit" class="delete-btn">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-message">
+                    No products have been added yet.
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</main>
+
+<footer class="admin-footer">
+    © 2026 BELLA TAVOLA | ADMINISTRATION PANEL
+</footer>
+
+<script>
+    // SEARCH RESERVATION HISTORY
+
+    const historySearch = document.getElementById("historySearch");
+    const historyCards = document.querySelectorAll(".searchable-history");
+    const historyNoResults = document.getElementById("historyNoResults");
+    const historyCount = document.getElementById("historyCount");
+
+    function filterHistory() {
+        const query = historySearch.value.toLowerCase().trim();
+        let visible = 0;
+
+        historyCards.forEach(card => {
+            const content = card.dataset.search || "";
+            const matches = content.includes(query);
+
+            card.style.display = matches ? "" : "none";
+
+            if (matches) visible++;
+        });
+
+        historyNoResults.style.display =
+            visible === 0 && historyCards.length > 0 ? "block" : "none";
+
+        historyCount.textContent =
+            visible + " of " + historyCards.length + " reservations shown";
+    }
+
+    historySearch.addEventListener("input", filterHistory);
+    filterHistory();
+
+    // SEARCH CUSTOMERS
+
+    const customerSearch = document.getElementById("customerSearch");
+    const customerCards = document.querySelectorAll(".searchable-customer");
+    const customerNoResults = document.getElementById("customerNoResults");
+    const customerCount = document.getElementById("customerCount");
+
+    function filterCustomers() {
+        const query = customerSearch.value
+            .toLowerCase()
+            .trim()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+
+        let visible = 0;
+
+        customerCards.forEach(card => {
+            const content = (card.dataset.search || "")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+
+            const matches = content.includes(query);
+
+            card.style.display = matches ? "flex" : "none";
+
+            if (matches) visible++;
+        });
+
+        customerNoResults.style.display =
+            visible === 0 && customerCards.length > 0 ? "block" : "none";
+
+        customerCount.textContent =
+            visible + " of " + customerCards.length + " customers shown";
+    }
+
+    customerSearch.addEventListener("input", filterCustomers);
+    filterCustomers();
+
+    // ANALYTICS CHART
+
+    document.querySelectorAll(".chart-fill").forEach(bar => {
+        const width = Number(bar.dataset.width) || 0;
+        bar.style.width = Math.max(0, Math.min(width, 100)) + "%";
+    });
+</script>
+
+</body>
+</html>
+```

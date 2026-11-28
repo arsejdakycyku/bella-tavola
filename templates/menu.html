@@ -1,0 +1,167 @@
+menu.html 
+
+```html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Our Menu | Bella Tavola</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body class="menu-page">
+
+    <!-- Navigation -->
+    <header class="navbar">
+
+        <a href="/" class="logo">BELLA TAVOLA</a>
+
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="/menu" class="active">Our Menu</a>
+            <a href="/#about">About Us</a>
+            <a href="/reservations">Reservations</a>
+            <a href="/#contact">Contact</a>
+        </nav>
+
+        <a href="/reservations" class="btn">Book a Table</a>
+
+    </header>
+
+
+    <!-- Menu heading -->
+    <section class="menu-heading">
+
+        <span class="section-label">A TASTE OF ELEGANCE</span>
+
+        <h1>Our Menu</h1>
+
+        <p>
+            Discover our selection of carefully crafted dishes.
+        </p>
+
+    </section>
+
+
+    <!-- Menu content -->
+    <section class="menu-container">
+
+        <!-- Category filters -->
+        <div class="menu-categories">
+
+            <button class="category-btn active" data-category="all">
+                All
+            </button>
+
+            <button class="category-btn" data-category="starters">
+                Starters
+            </button>
+
+            <button class="category-btn" data-category="main">
+                Main Courses
+            </button>
+
+            <button class="category-btn" data-category="desserts">
+                Desserts
+            </button>
+
+            <button class="category-btn" data-category="drinks">
+                Drinks
+            </button>
+
+        </div>
+
+
+        <!-- Products from database -->
+        <div class="food-grid">
+
+            {% for product in products %}
+
+                <article class="food-card"
+                         data-category="{{ product.category }}">
+
+                    {% if product.image %}
+
+                        <img
+                            src="{{ product.image }}"
+                            alt="{{ product.name }}"
+                            loading="lazy"
+                        >
+
+                    {% else %}
+
+                        <img
+                            src="https://images.unsplash.com/photo-1547592180-85f173990554?w=700&q=85"
+                            alt="{{ product.name }}"
+                            loading="lazy"
+                        >
+
+                    {% endif %}
+
+
+                    <div class="food-info">
+
+                        <div class="food-title">
+
+                            <h3>{{ product.name }}</h3>
+
+                            <span>
+                                €{{ "%.2f"|format(product.price) }}
+                            </span>
+
+                        </div>
+
+                        <p>{{ product.description }}</p>
+
+                    </div>
+
+                </article>
+
+            {% else %}
+
+                <div class="empty-message">
+                    <h3>Our Menu Is Being Prepared</h3>
+
+                    <p>
+                        New dishes will be available soon.
+                        Please visit us again.
+                    </p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <p class="menu-note">
+            All prices are in EUR.
+            Please inform our staff about any food allergies.
+        </p>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <span class="footer-logo">BELLA TAVOLA</span>
+
+        <p>
+            Fine Dining · Crafted with Passion · 2026
+        </p>
+
+    </footer>
+
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
+
+```

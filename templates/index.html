@@ -1,0 +1,123 @@
+index.html 
+
+```html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Bella Tavola | Fine Dining</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <a href="/" class="logo">
+            BELLA <span>TAVOLA</span>
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="/" class="active">Home</a>
+
+            <a href="/menu">Our Menu</a>
+
+            <a href="#about">About Us</a>
+
+            <a href="/reservations">Reservations</a>
+
+            <a href="#contact">Contact</a>
+
+        </nav>
+
+        <a href="/menu" class="nav-button">
+            Explore Menu
+        </a>
+
+    </header>
+
+    <main>
+
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <p class="eyebrow">
+                    AN EXPERIENCE BEYOND TASTE
+                </p>
+
+                <h1>
+                    Where Every Meal<br>
+                    Becomes a <span>Memory.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Discover the art of fine dining, where exceptional
+                    ingredients meet passion, elegance and tradition.
+                </p>
+
+                <a href="/menu" class="main-button">
+                    DISCOVER OUR MENU
+                </a>
+
+                <a href="/reservations" class="text-link">
+                    RESERVE YOUR TABLE →
+                </a>
+
+            </div>
+
+            <div class="hero-bottom">
+                <span>EST. 2026</span>
+                <span>FINE DINING EXPERIENCE</span>
+                <span>MADE WITH PASSION</span>
+            </div>
+
+        </section>
+
+        <section class="about" id="about">
+
+            <p class="eyebrow">OUR PHILOSOPHY</p>
+
+            <h2>
+                More Than Dining.<br>
+                <span>A Celebration of Taste.</span>
+            </h2>
+
+            <p>
+                At Bella Tavola, every detail matters.
+                From carefully selected ingredients to beautifully
+                presented dishes, we create moments worth remembering.
+            </p>
+
+            <a href="/menu" class="text-link">
+                EXPLORE OUR MENU →
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer id="contact">
+
+        <p>BELLA TAVOLA</p>
+
+        <span>
+            Fine Dining · Crafted with Passion · 2026
+        </span>
+
+    </footer>
+
+</body>
+</html>
+
+```
